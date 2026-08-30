@@ -26,5 +26,9 @@
     ":automergeTypes",
     ":enableVulnerabilityAlerts",
     ":renovatePrefix"
-  ]
+  ],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  }
 }
