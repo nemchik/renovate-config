@@ -13,10 +13,10 @@ Extend it from the repo's `renovate.json` (or `.github/renovate.json`):
 }
 ```
 
-JavaScript repos also pick how their `package.json` versions are pinned, because the preset doesn't choose for them:
+Dev dependencies are already pinned (`config:best-practices` includes `:pinDevDependencies`). JavaScript repos also decide how their runtime dependencies are pinned, because the preset doesn't choose for them:
 
 - Apps (sites, bots, services): add `"config:js-app"`, which pins every dependency except peer dependencies.
-- Libraries published for others to install: add `"config:js-lib"`, which pins only dev dependencies and leaves runtime dependencies as ranges.
+- Libraries published for others to install: add `"config:js-lib"`, which leaves runtime dependencies as ranges.
 
 ## What it includes
 
@@ -40,11 +40,12 @@ On GitHub, Renovate merges through the platform's own auto-merge. If the target 
 
 npm (11.16+, with `allowScripts` in `package.json`) and pnpm (`allowBuilds` in `pnpm-workspace.yaml`) both let you approve install scripts per package, optionally pinned to one version:
 
-```jsonc
-// package.json
+In `package.json`, `esbuild@0.24.0` is pinned (only that version may run scripts) and `fsevents` is name-only (any version may):
+
+```json
 "allowScripts": {
-  "esbuild@0.24.0": true, // pinned: only this version may run scripts
-  "fsevents": true        // name-only: any version may run scripts
+  "esbuild@0.24.0": true,
+  "fsevents": true
 }
 ```
 

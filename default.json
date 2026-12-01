@@ -34,7 +34,7 @@
       "managerFilePatterns": ["/(^|/)pnpm-workspace\\.yaml$/"],
       "matchStringsStrategy": "recursive",
       "matchStrings": [
-        "(?:^|\\n)allowBuilds:[ \\t]*\\r?\\n(?:[ \\t]+[^\\n]*(?:\\n|$))+",
+        "(?:^|\\n)allowBuilds:[ \\t]*\\r?\\n(?:(?:[ \\t]+[^\\n]*|[ \\t]*\\r?)(?:\\n|$))+",
         "\\n[ \\t]+['\"]?(?<depName>(?:@[^'\"@/\\s]+/)?[^'\"@/\\s:]+)@(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)['\"]?[ \\t]*:[ \\t]*true\\b"
       ],
       "datasourceTemplate": "npm",
