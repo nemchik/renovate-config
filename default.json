@@ -17,7 +17,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Keep version-pinned npm allowScripts keys in package.json in step with the dependency they approve.",
+      "description": "Keep version-pinned npm allowScripts keys in package.json in step with the dependency they approve. Its key pattern mirrors the pnpm allowBuilds manager; change both together.",
       "managerFilePatterns": ["/(^|/)package\\.json$/"],
       "matchStringsStrategy": "recursive",
       "matchStrings": [
@@ -30,7 +30,7 @@
     },
     {
       "customType": "regex",
-      "description": "Keep version-pinned pnpm allowBuilds keys in pnpm-workspace.yaml in step with the dependency they approve.",
+      "description": "Keep version-pinned pnpm allowBuilds keys in pnpm-workspace.yaml in step with the dependency they approve. Its key pattern mirrors the npm allowScripts manager; change both together.",
       "managerFilePatterns": ["/(^|/)pnpm-workspace\\.yaml$/"],
       "matchStringsStrategy": "recursive",
       "matchStrings": [

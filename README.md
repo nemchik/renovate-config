@@ -23,7 +23,7 @@ Dev dependencies are already pinned (`config:best-practices` includes `:pinDevDe
 | Setting | Why |
 | --- | --- |
 | `config:best-practices` | Renovate's recommended base. It adds the Dependency Dashboard, digest pinning for Docker images and GitHub Actions, weekly lock file maintenance, and `security:minimumReleaseAgeNpm`, which waits 3 days before proposing a new npm release. |
-| `helpers:pinGitHubActionDigestsToSemver` | Pinned action digests get a full-version comment (`# v4.2.1`) instead of a bare tag, so you can read them. |
+| `helpers:pinGitHubActionDigestsToSemver` | Pinned action digests track full versions (`v4.2.1`) instead of floating major tags (`v4`), so the version comment next to each digest is exact. |
 | `customManagers:biomeVersions`, `customManagers:githubActionsVersions` | Keeps the Biome `$schema` URL and `# renovate:`-annotated version variables in workflow files up to date. Each does nothing in a repo without them. |
 | `:automergeStableNonMajor`, `:automergeDigest` | Minor, patch and digest updates merge themselves when checks pass. Packages still on 0.x are excluded. |
 | `:automergeLinters`, `:automergeTesters`, `:automergeTypes` | Linters, test tools and `@types/*` merge themselves when checks pass, **including major versions**. This is deliberate: these packages don't ship to users, and a major that breaks your lint config or tests fails CI and doesn't merge. If you'd rather review those majors, override this in your repo. |
@@ -38,9 +38,7 @@ On GitHub, Renovate merges through the platform's own auto-merge. If the target 
 
 ## Install-script approvals
 
-npm (11.16+, with `allowScripts` in `package.json`) and pnpm (`allowBuilds` in `pnpm-workspace.yaml`) both let you approve install scripts per package, optionally pinned to one version:
-
-In `package.json`, `esbuild@0.24.0` is pinned (only that version may run scripts) and `fsevents` is name-only (any version may):
+npm (11.16+, with `allowScripts` in `package.json`) and pnpm (`allowBuilds` in `pnpm-workspace.yaml`) both let you approve install scripts per package, optionally pinned to one version. In `package.json`, `esbuild@0.24.0` is pinned (only that version may run scripts) and `fsevents` is name-only (any version may):
 
 ```json
 "allowScripts": {
@@ -64,6 +62,10 @@ Renovate doesn't update these keys itself. This preset adds two custom managers 
 Pin a key to a version **only for a direct dependency whose exact version is pinned in `package.json`**. Use a name-only key for everything else:
 
 - **Transitive dependencies** (such as `esbuild` pulled in by `vite`, or `sharp` by `next`). Their version comes from the lock file, and lock file maintenance changes it without touching the key.
-- **Direct dependencies with a range** (`^1.2.3`, as `config:js-lib` leaves runtime dependencies). Renovate may update only the lock file, so the key would go stale.
+- **Direct dependencies with a range** (`^1.2.3`, as `config:js-lib` leaves runtime dependencies). Renovate's own update PRs move the key along, but lock file maintenance can move the installed version within the range without touching the key.
 
-The managers can't enforce this: they read one file at a time and can't tell whether a key belongs to a direct dependency. If a pinned key goes stale anyway, pnpm stops the install because the build isn't approved, so CI fails and the PR doesn't merge. npm 11 only warns, and the block arrives as the default in npm 12.
+The managers can't enforce this: they read one file at a time and can't tell whether a key belongs to a direct dependency. A pinned key for a transitive dependency still gets its own Renovate PR, which changes only the key to a version the lock file may not install, and it can automerge like any other update. If a pinned key goes stale this way, pnpm stops the install because the build isn't approved, so CI fails and the PR doesn't merge. npm 11 only warns, and the block arrives as the default in npm 12.
+
+### Keeping a key in the same PR as its dependency
+
+The key lands in the same branch as its dependency because both get the same default branch name (`renovate/<name>-<major>.x`). The managers set `depType` to `allowScripts` or `allowBuilds`. If your repo has `packageRules` that set `groupName` or other branch settings using `matchDepTypes` or `matchManagers`, those rules won't match the key, and the key can end up in a PR of its own. Add `allowScripts`/`allowBuilds` to `matchDepTypes` (or `regex` to `matchManagers`) in those rules, or match by `matchPackageNames` instead.
