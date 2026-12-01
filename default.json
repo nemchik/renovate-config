@@ -1,11 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "baseBranchPatterns": ["$default"],
   "extends": [
     "config:best-practices",
-    "config:js-app",
     "customManagers:biomeVersions",
     "customManagers:githubActionsVersions",
+    "helpers:pinGitHubActionDigestsToSemver",
     ":automergeDigest",
     ":automergeLinters",
     ":automergePr",
@@ -13,11 +12,37 @@
     ":automergeStableNonMajor",
     ":automergeTesters",
     ":automergeTypes",
-    ":enableVulnerabilityAlerts",
-    ":renovatePrefix"
+    ":enableVulnerabilityAlerts"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Keep version-pinned npm allowScripts keys in package.json in step with the dependency they approve.",
+      "managerFilePatterns": ["/(^|/)package\\.json$/"],
+      "matchStringsStrategy": "recursive",
+      "matchStrings": [
+        "\"allowScripts\"\\s*:\\s*\\{[^}]*\\}",
+        "\"(?<depName>(?:@[^\"@/\\s]+/)?[^\"@/\\s]+)@(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)\"\\s*:\\s*true\\b"
+      ],
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "npm",
+      "depTypeTemplate": "allowScripts"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep version-pinned pnpm allowBuilds keys in pnpm-workspace.yaml in step with the dependency they approve.",
+      "managerFilePatterns": ["/(^|/)pnpm-workspace\\.yaml$/"],
+      "matchStringsStrategy": "recursive",
+      "matchStrings": [
+        "(?:^|\\n)allowBuilds:[ \\t]*\\r?\\n(?:[ \\t]+[^\\n]*(?:\\n|$))+",
+        "\\n[ \\t]+['\"]?(?<depName>(?:@[^'\"@/\\s]+/)?[^'\"@/\\s:]+)@(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)['\"]?[ \\t]*:[ \\t]*true\\b"
+      ],
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "npm",
+      "depTypeTemplate": "allowBuilds"
+    }
   ],
   "lockFileMaintenance": {
-    "enabled": true,
     "automerge": true
   }
 }
